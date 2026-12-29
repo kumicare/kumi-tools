@@ -105,6 +105,36 @@ class HermesToolsTest(unittest.TestCase):
         self.assertEqual(payload["p_chat_id"], "C-siblings")
         self.assertIsNone(payload["p_scope"])
 
+    def test_household_account_forwards_trusted_source_and_kind(self):
+        body = json.loads(kumi_tools.handle_get_household_account({"kind": "gas", "p_chat_type": "group"}))
+        self.assertEqual(body["kind"], "result")
+        self.assertEqual(self.client.calls, [("get_household_account", {
+            "p_provider": "line",
+            "p_provider_user_id": "U-louis",
+            "p_chat_type": "private",
+            "p_chat_id": "U-private",
+            "p_kind": "gas",
+        })])
+
+    def test_household_account_in_group_returns_the_rpc_refusal(self):
+        SESSION["HERMES_SESSION_CHAT_ID"] = "C-siblings"
+        SESSION["HERMES_SESSION_CHAT_TYPE"] = "group"
+        calls = []
+
+        def refuse(name, payload):
+            calls.append(payload["p_chat_type"])
+            return {"ok": False, "error": {"code": "forbidden", "message": "private chat only"}}
+
+        self.client.rpc = refuse
+        body = json.loads(kumi_tools.handle_get_household_account({"kind": "gas"}))
+        self.assertEqual(calls, ["group"])
+        self.assertEqual(body, {"kind": "error", "value": "forbidden: private chat only"})
+
+    def test_plugin_manifest_lists_every_tool(self):
+        manifest = (PLUGIN_ROOT / "kumi" / "plugin.yaml").read_text(encoding="utf-8")
+        listed = [line[4:] for line in manifest.split("provides_tools:\n")[1].splitlines()]
+        self.assertEqual(listed, [tool[0] for tool in kumi_tools.TOOLS])
+
     def test_non_line_context_fails_closed(self):
         SESSION["HERMES_SESSION_PLATFORM"] = "cli"
         body = json.loads(kumi_tools.handle_list_family_tasks({}))

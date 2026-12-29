@@ -218,6 +218,13 @@ def handle_complete_family_task(args: dict) -> str:
 
 
 @_safe_handler
+def handle_get_household_account(args: dict) -> str:
+    source = _source()
+    payload = {**_rpc_source(source), "p_kind": args.get("kind")}
+    return _result(_client().rpc("get_household_account", payload))
+
+
+@_safe_handler
 def handle_read_family_sheet(args: dict) -> str:
     _source()
     sheet = normalize_text(str(args.get("sheet") or ""))
@@ -338,6 +345,23 @@ ASSIGN_TASK_SCHEMA = {
         "additionalProperties": False,
     },
 }
+GET_HOUSEHOLD_ACCOUNT_SCHEMA = {
+    "name": "get_household_account",
+    "description": (
+        "Use this for every LINE request about a household bill account: provider, "
+        "account number, registered name, or payment method. It works only in a "
+        "private chat. Answer only from the result; if nothing is recorded, say so "
+        "and never guess. Do not save the result to memory."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "kind": {"type": "string", "enum": ["gas"], "description": "Bill kind. gas is 天然氣 or 瓦斯."},
+        },
+        "required": ["kind"],
+        "additionalProperties": False,
+    },
+}
 READ_FAMILY_SHEET_SCHEMA = {
     "name": "read_family_sheet",
     "description": (
@@ -420,6 +444,7 @@ TOOLS = (
     ("assign_family_task", ASSIGN_TASK_SCHEMA, handle_assign_family_task, "👉", _mutations_available),
     ("claim_family_task", transition_schema("claim_family_task", "Claim an unassigned open task for the current actor."), handle_claim_family_task, "🙋", _mutations_available),
     ("complete_family_task", transition_schema("complete_family_task", "Complete an authorized open task using its UUID and current version."), handle_complete_family_task, "✅", _mutations_available),
+    ("get_household_account", GET_HOUSEHOLD_ACCOUNT_SCHEMA, handle_get_household_account, "🧾", _config_available),
     ("read_family_sheet", READ_FAMILY_SHEET_SCHEMA, handle_read_family_sheet, "📄", _google_config_available),
     ("list_family_calendar_events", LIST_FAMILY_CALENDAR_SCHEMA, handle_list_family_calendar_events, "🗓️", _google_config_available),
     ("create_family_calendar_event", CREATE_FAMILY_CALENDAR_SCHEMA, handle_create_family_calendar_event, "📅", _google_mutations_available),

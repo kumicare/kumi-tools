@@ -1,5 +1,5 @@
 name: kumi
-version: 0.2.0
+version: 0.3.0
 description: "Controlled Kumi family task and Google Workspace tools."
 author: Kumi
 kind: standalone
@@ -15,6 +15,7 @@ provides_tools:
   - assign_family_task
   - claim_family_task
   - complete_family_task
+  - get_household_account
   - read_family_sheet
   - list_family_calendar_events
   - create_family_calendar_event

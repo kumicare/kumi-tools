@@ -12,6 +12,7 @@ the historical OpenClaw prototype and is not deployed to the current VPS.
 - `assign_family_task`
 - `claim_family_task`
 - `complete_family_task`
+- `get_household_account`
 - `read_family_sheet`
 - `list_family_calendar_events`
 - `create_family_calendar_event`
@@ -27,6 +28,10 @@ spreadsheet ID, one calendar ID, and an exact worksheet allowlist in the VPS
 environment. The model cannot provide file IDs, calendar IDs, URLs, OAuth
 scopes, or credentials. Calendar writes are disabled independently by default
 and require the user to confirm the exact event details.
+
+`get_household_account` is read-only and needs the RPC of the same name in the
+database. The RPC refuses group chats, so account numbers are answered only in a
+private chat. Deploy the database migration before this plugin version.
 
 ## Local verification
 
